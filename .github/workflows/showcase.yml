@@ -14,7 +14,7 @@ jobs:
     steps:
       - name: Export the public pre-transfer snapshot
         env:
-          SOURCE: https://github.com/Skywalkerhm/Fold-X.git
+          SOURCE: https://github.com/InfiniteEra-AI/Fold-X.git
           REVISION: c601ad81c654b939048b27ce5e23ffd5597f9652
         run: |
           set -euo pipefail
@@ -25,6 +25,18 @@ jobs:
           git -C source archive "$REVISION" | tar xf - -C site/Fold-X
           test -s site/Fold-X/index.html
           test -s site/Fold-X/en/index.html
+      - name: Forward browsers while retaining the original static fallback
+        shell: python
+        run: |
+          from pathlib import Path
+          charset = '<meta charset="utf-8">'
+          script = '<script>location.replace("https://infiniteera-ai.github.io"+location.pathname+location.search+location.hash)</script>'
+          for file in Path("site/Fold-X").rglob("*.html"):
+              page = file.read_text()
+              assert charset in page
+              # Existing alias pages already send the browser to a current filename.
+              if "<script>location.replace(" not in page:
+                  file.write_text(page.replace(charset, charset + script, 1))
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
