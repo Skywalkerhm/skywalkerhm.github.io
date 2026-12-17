@@ -1,0 +1,42 @@
+name: Publish original Fold-X links
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Export the public pre-transfer snapshot
+        env:
+          SOURCE: https://github.com/Skywalkerhm/Fold-X.git
+          REVISION: c601ad81c654b939048b27ce5e23ffd5597f9652
+        run: |
+          set -euo pipefail
+          git init -q source
+          git -C source fetch --no-tags --depth=1 "$SOURCE" "$REVISION"
+          mkdir -p site/Fold-X
+          git -C source archive "$REVISION" | tar xf - -C site/Fold-X
+          test -s site/Fold-X/index.html
+          test -s site/Fold-X/en/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
