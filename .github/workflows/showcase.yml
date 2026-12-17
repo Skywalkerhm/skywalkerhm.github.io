@@ -20,6 +20,7 @@ jobs:
           set -euo pipefail
           git init -q source
           git -C source fetch --no-tags --depth=1 "$SOURCE" "$REVISION"
+          test "$(git -C source rev-parse "$REVISION^{tree}")" = 5b6f29fdb1d6b2c0d1e280348bc547972e6d2a4b
           mkdir -p site/Fold-X
           git -C source archive "$REVISION" | tar xf - -C site/Fold-X
           test -s site/Fold-X/index.html
